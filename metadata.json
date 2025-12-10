@@ -1,0 +1,7 @@
+{
+  "name": "StepUp Flooring Manager",
+  "description": "A comprehensive dashboard for flooring inventory, purchase orders, and financials with integrated Gemini AI assistance.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
