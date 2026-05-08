@@ -25,4 +25,5 @@ exports.ai_analyze = aiHandlers.analyze;
 exports.ai_generateImage = aiHandlers.generateImage;
 exports.ai_magicFill = aiHandlers.magicFill;
 exports.ai_enrichProduct = aiHandlers.enrichProduct;
+exports.ai_analyzeCompanySignals = aiHandlers.analyzeCompanySignals;
 exports.ai_generateSampleProducts = aiHandlers.generateSampleProducts;

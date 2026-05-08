@@ -63,6 +63,19 @@ service cloud.firestore {
       allow read: if isSignedIn();
       allow write: if isAdmin();
     }
+
+    // Regional intelligence data model
+    match /companies/{companyId} {
+      allow read: if isSignedIn();
+      allow create, update: if hasRole('admin') || hasRole('sales');
+      allow delete: if isAdmin();
+    }
+
+    match /engagements/{engagementId} {
+      allow read: if isSignedIn();
+      allow create, update: if hasRole('admin') || hasRole('sales');
+      allow delete: if isAdmin();
+    }
     
     match /users/{userId} {
       allow read, write: if request.auth.uid == userId || isAdmin();

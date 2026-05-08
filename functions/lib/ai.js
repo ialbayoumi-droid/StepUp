@@ -29,6 +29,23 @@ async function incrementImageQuota(uid) {
     }, { merge: true });
 }
 
+function clampProbability(value) {
+    const n = Number(value);
+    if (Number.isNaN(n)) return 0;
+    return Math.max(0, Math.min(1, n));
+}
+
+function normalizeCompanySignals(rawSignals) {
+    return {
+        expansionProbability: clampProbability(rawSignals.expansionProbability),
+        relocationRisk: clampProbability(rawSignals.relocationRisk),
+        hiringTrend: ["up", "stable", "down"].includes(rawSignals.hiringTrend) ? rawSignals.hiringTrend : "stable",
+        likelyNeeds: Array.isArray(rawSignals.likelyNeeds) ? rawSignals.likelyNeeds.filter((item) => typeof item === "string") : [],
+        confidence: clampProbability(rawSignals.confidence),
+        lastAnalyzed: new Date().toISOString()
+    };
+}
+
 exports.chat = onCall({ cors: true }, async (req) => {
     if (!req.auth) throw new HttpsError('unauthenticated', 'User must be logged in.');
 
@@ -204,6 +221,60 @@ exports.enrichProduct = onCall({ cors: true }, async (req) => {
         return JSON.parse(response.text);
     } catch(e) {
         throw new HttpsError('internal', 'Enrichment failed');
+    }
+});
+
+exports.analyzeCompanySignals = onCall({ cors: true }, async (req) => {
+    if (!req.auth) throw new HttpsError('unauthenticated', 'Login required');
+
+    const { companyId, companyProfile, regionalContext } = req.data || {};
+    if (!companyProfile || typeof companyProfile !== "object") {
+        throw new HttpsError('invalid-argument', 'companyProfile object is required');
+    }
+
+    try {
+        const response = await ai.models.generateContent({
+            model: 'gemini-2.5-flash',
+            contents: `You are a regional commercial intelligence analyst.
+Assess the company profile and return AI signals with probabilities between 0 and 1.
+Use "up", "stable", or "down" for hiringTrend.
+Regional context:\n${regionalContext || "N/A"}
+
+Company profile JSON:
+${JSON.stringify(companyProfile)}`,
+            config: {
+                responseMimeType: "application/json",
+                responseSchema: {
+                    type: Type.OBJECT,
+                    properties: {
+                        expansionProbability: { type: Type.NUMBER },
+                        relocationRisk: { type: Type.NUMBER },
+                        hiringTrend: { type: Type.STRING, enum: ["up", "stable", "down"] },
+                        likelyNeeds: { type: Type.ARRAY, items: { type: Type.STRING } },
+                        confidence: { type: Type.NUMBER }
+                    }
+                }
+            }
+        });
+
+        const parsed = JSON.parse(response.text);
+        const aiSignals = normalizeCompanySignals(parsed);
+
+        if (typeof companyId === "string" && companyId.trim().length > 0) {
+            await db.collection("companies").doc(companyId).set({
+                aiSignals,
+                aiSignalVersion: 1,
+                updated_at: aiSignals.lastAnalyzed
+            }, { merge: true });
+        }
+
+        return {
+            aiSignals,
+            persisted: typeof companyId === "string" && companyId.trim().length > 0
+        };
+    } catch (e) {
+        console.error("Company signal analysis failed", e);
+        throw new HttpsError('internal', 'Company signal analysis failed');
     }
 });
 

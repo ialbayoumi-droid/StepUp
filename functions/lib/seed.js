@@ -21,6 +21,75 @@ async function seed() {
     await db.collection("suppliers").doc(s.id).set(s);
   }
 
+  // Regional intelligence seed data (companies + engagements)
+  const companies = [
+    {
+      id: "COMP-001",
+      name: "Thames Valley Logistics",
+      territory: "London",
+      leadScore: 84,
+      lat: 42.9849,
+      lng: -81.2453,
+      propertyType: "warehouse",
+      growthSignals: ["new lease search", "distribution hiring"],
+      aiSignals: {
+        expansionProbability: 0.81,
+        relocationRisk: 0.19,
+        hiringTrend: "up",
+        likelyNeeds: ["warehouse", "office"],
+        confidence: 0.78,
+        lastAnalyzed: new Date().toISOString()
+      }
+    },
+    {
+      id: "COMP-002",
+      name: "St. Thomas Components",
+      territory: "St. Thomas",
+      leadScore: 91,
+      lat: 42.7787,
+      lng: -81.1829,
+      propertyType: "industrial",
+      growthSignals: ["battery corridor supplier", "capex approval"],
+      aiSignals: {
+        expansionProbability: 0.89,
+        relocationRisk: 0.12,
+        hiringTrend: "up",
+        likelyNeeds: ["industrial land", "warehouse"],
+        confidence: 0.84,
+        lastAnalyzed: new Date().toISOString()
+      }
+    }
+  ];
+
+  for (const company of companies) {
+    await db.collection("companies").doc(company.id).set(company);
+  }
+
+  const engagements = [
+    {
+      id: "ENG-001",
+      companyId: "COMP-001",
+      userId: "user_sales",
+      type: "call",
+      summary: "Discussed warehouse expansion timeline and preferred highway access.",
+      nextStep: "Share shortlist of west London industrial listings.",
+      createdAt: new Date().toISOString()
+    },
+    {
+      id: "ENG-002",
+      companyId: "COMP-002",
+      userId: "user_sales",
+      type: "meeting",
+      summary: "Reviewed supplier migration opportunities tied to EV ecosystem growth.",
+      nextStep: "Prepare incentive map and land absorption summary.",
+      createdAt: new Date().toISOString()
+    }
+  ];
+
+  for (const engagement of engagements) {
+    await db.collection("engagements").doc(engagement.id).set(engagement);
+  }
+
   // AI-Generated Products
   let products = [];
   try {
