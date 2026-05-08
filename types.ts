@@ -46,4 +46,37 @@ export interface ChatMessage {
   timestamp: Date;
 }
 
+export type HiringTrend = 'up' | 'stable' | 'down';
+
+export interface AISignals {
+  expansionProbability: number;
+  relocationRisk: number;
+  hiringTrend: HiringTrend;
+  likelyNeeds: string[];
+  confidence: number;
+  lastAnalyzed: string;
+}
+
+export interface Company {
+  id: string;
+  name: string;
+  territory: string;
+  leadScore: number;
+  lat: number;
+  lng: number;
+  propertyType: string;
+  growthSignals: string[];
+  aiSignals?: AISignals;
+}
+
+export interface Engagement {
+  id: string;
+  companyId: string;
+  userId: string;
+  type: 'call' | 'email' | 'meeting' | 'site_visit' | 'note';
+  summary: string;
+  nextStep?: string;
+  createdAt: string;
+}
+
 export type View = 'dashboard' | 'inventory' | 'orders' | 'financials' | 'suppliers';

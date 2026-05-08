@@ -15,7 +15,34 @@ StepUp Flooring Manager is a comprehensive business management dashboard designe
 
 ---
 
-## 2. Technical Stack
+## 2. Regional Intelligence Data Model (MVP)
+
+This project now supports a lean intelligence schema centered around three collections:
+
+| Collection | Purpose |
+| :--- | :--- |
+| `companies` | Denormalized commercial intelligence records for fast reads |
+| `users` | Territory assignment and permission context |
+| `engagements` | Lightweight CRM activity timeline by company/user |
+
+The `companies` document can include a Firestore-friendly AI metadata object:
+
+```typescript
+aiSignals: {
+  expansionProbability: number; // 0..1
+  relocationRisk: number;       // 0..1
+  hiringTrend: "up" | "stable" | "down";
+  likelyNeeds: string[];
+  confidence: number;           // 0..1
+  lastAnalyzed: string;         // ISO timestamp
+}
+```
+
+Use callable function `ai_analyzeCompanySignals` to generate and optionally persist this object on a company document.
+
+---
+
+## 3. Technical Stack
 
 ### Frontend
 *   **Framework:** React 19 (ES Modules)
@@ -32,7 +59,7 @@ StepUp Flooring Manager is a comprehensive business management dashboard designe
 
 ---
 
-## 3. Installation & Setup
+## 4. Installation & Setup
 
 ### Prerequisites
 *   Node.js (v18+)
@@ -71,7 +98,7 @@ StepUp Flooring Manager is a comprehensive business management dashboard designe
 
 ---
 
-## 4. AI Features Guide
+## 5. AI Features Guide
 
 This application uses specific Gemini models optimized for cost and latency:
 
@@ -85,7 +112,7 @@ This application uses specific Gemini models optimized for cost and latency:
 
 ---
 
-## 5. Security Architecture
+## 6. Security Architecture
 
 *   **No Client-Side Keys:** All AI interactions are proxied through Firebase Callable Functions. The Gemini API Key is never exposed to the browser.
 *   **RBAC (Role-Based Access Control):** Firestore rules enforce strict access policies.
@@ -98,7 +125,7 @@ This application uses specific Gemini models optimized for cost and latency:
 
 ---
 
-## 6. Deployment
+## 7. Deployment
 
 To deploy the application to production:
 
